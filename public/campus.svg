@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 700" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2=".2" y2="1"><stop stop-color="#12204b"/><stop offset=".58" stop-color="#4562a6"/><stop offset=".82" stop-color="#96baff"/><stop offset="1" stop-color="#dfeeff"/></linearGradient>
+ <linearGradient id="wall" x2=".9" y2="1"><stop stop-color="#364f92"/><stop offset="1" stop-color="#121f45"/></linearGradient>
+ <pattern id="bricks" width="38" height="18" patternUnits="userSpaceOnUse"><path d="M0 0h38M0 9h38M10 0v9M29 9v9" fill="none" stroke="#a0bfff" opacity=".15"/></pattern>
+ <pattern id="trim" width="26" height="25" patternUnits="userSpaceOnUse"><path fill="#b2ceff" d="M13 2 23 12 13 22 3 12Z"/><circle cx="13" cy="12" r="4" fill="#2d427b"/></pattern>
+ <g id="tower"><path fill="url(#wall)" d="M0 670V358h15v12h12v-12h18v12h12v-12h18v12h12v-12h15v312Z"/><path fill="url(#bricks)" d="M0 375h102v295H0Z"/><path fill="url(#trim)" d="M0 400h102v24H0Z"/><path fill="#0a1636" d="M20 522v-52q10-20 20 0v52zm42 0v-52q10-20 20 0v52z"/><path fill="#6887cd" d="M0 391h102v4H0zm0 41h102v4H0z"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h420v700H0Z"/>
+<circle cx="298" cy="159" r="87" fill="#c2dbff" opacity=".1"/><circle cx="298" cy="159" r="69" fill="#e3edff" opacity=".75"/>
+<path fill="none" stroke="#f1f7ff" stroke-width="2" stroke-linecap="round" d="M90 81h1m19 126h1m-67-40h1m111 118h1m44-170h1m137 167h1m42-165h1M123 43h1M77 329h1M18 24h1m217 50h1M325 62h1"/>
+<path fill="#46639f" d="M0 490 200 389l220 104v188H0Z"/><path fill="#7594d7" d="M0 602 250 480l170 80v140H0Z"/>
+<path fill="#1c3367" d="M0 469h420v230H0z"/>
+<path fill="#98b8f9" d="M145 638V507a65 65 0 0 1 130 0v131Z"/>
+<path fill="#39599b" d="M136 638V488l140 150Z"/>
+<path fill="url(#wall)" fill-rule="evenodd" d="M92 665V325h236v340ZM139 663V502a71 71 0 0 1 142 0v161Z"/>
+<path fill="url(#trim)" d="M96 350h228v26H96Z"/>
+<path stroke="#95b4f3" stroke-width="6" d="M128 644V502a82 82 0 0 1 164 0v142" fill="none"/>
+<use href="#tower" x="18"/><use href="#tower" x="300"/>
+<path fill="#122043" d="M0 620h420v80H0z"/><path fill="#547bc4" d="M186 620h48l82 80H99Z"/>
+</svg>

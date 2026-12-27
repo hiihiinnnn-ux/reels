@@ -2,7 +2,16 @@
   "name": "safreels",
   "private": true,
   "type": "module",
-  "scripts": {"test":"node --test", "start":"node dev.js"},
-  "dependencies": {"@neondatabase/serverless":"1.0.2"},
-  "engines": {"node": "24.x"}
+  "scripts": {
+    "test": "node --test",
+    "start": "node dev.js",
+    "build": "node --test && node scripts/check-storage.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.0.2",
+    "@vercel/blob": "latest"
+  },
+  "engines": {
+    "node": "24.x"
+  }
 }

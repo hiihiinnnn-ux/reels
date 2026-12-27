@@ -1,4 +1,12 @@
 const shapes = {
+ pause:'M8 5v14M16 5v14',
+ sound:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8M19 5q7 7 0 14',
+ mute:'M3 9h4l5-4v14l-5-4H3ZM16 10l5 5m0-5-5 5',
+ comment:'M21 11.5a9 9 0 0 1-12.8 8.1L3 21l1.3-5a9 9 0 1 1 16.7-4.5Z',
+ flag:'M5 21V4q4-2 8 0t7 0v10q-3 2-7 0t-8 0',
+ trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+ volume:'M3 9h4l5-4v14l-5-4H3Z',
+ image:'M3 5q0-2 2-2h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2ZM3 18l6-6 4 4 3-3 5 5M14 8a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
  house:'M3 10 12 3l9 7v9q0 2-2 2h-4v-7H9v7H5q-2 0-2-2Z',
  play:'M6 4q0-2 2-1l12 8q1.5 1 0 2L8 21q-2 1-2-1Z',
  menu:'M3 5h18M3 12h18M3 19h18',

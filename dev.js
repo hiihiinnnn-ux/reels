@@ -5,7 +5,12 @@ const types={html:'text/html',css:'text/css',png:'image/png',svg:'image/svg+xml'
 http.createServer(async(req,res)=>{
  try{
   const route=new URL(req.url,'http://localhost').pathname
-  if(['/launch','/api/launch','/api/session','/api/instagram'].includes(route)){
+  if(['/launch','/api/launch','/api/community','/api/session','/api/instagram'].includes(route)){
+   if(route==='/api/community'){
+    let body=''
+    for await(const chunk of req)body+=chunk
+    req.body=JSON.parse(body||'{}')
+   }
    const handler=await import('./api/'+route.split('/').at(-1)+'.js')
    return await handler.default(req,res)
   }

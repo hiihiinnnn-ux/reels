@@ -1,39 +1,19 @@
 # EL Reels Kit
 
-A mobile-first web toolkit by Ali Raed for opening Instagram Reels and Explore, collecting links and watching public Reels.
+A mobile-first publishing community for Alsaf. Students share original short videos and public Instagram links, build profiles and discover other creators. The interface uses Engine's dark colors, blue accents and Readex Pro.
 
-**[Try SafReels](https://reels.elsai.space)** · The Arabic, RTL reference app for Alsaf.
+[SafReels](https://reels.elsai.space) · [Isolated walkthrough](https://reels.elsai.space/#preview) · [Arabic integration guide](ALSAF.md)
 
-## Inside the kit
+## Development
 
-- A floating navigation bar and a separate vertical collection player with swipe, keyboard, trackpad and menu navigation.
-- Public Instagram Reel links with an external fallback. No media downloads or Instagram credentials.
-- In-app home after Alsaf launch, manual links to Instagram Reels and Explore, multi-link import and reduced-motion support.
-- Local bookmarks, history, search, topic preferences and device-local ranking.
-- Optional server-side Alsaf sign-in with short-lived sessions and single-use exchange tokens.
+Use Node 24, npm install, npm test and npm start. The guest walkthrough on http://127.0.0.1:4173/#preview runs in memory. It never posts to the community. The prior local Instagram collection is available at /library.html. Its contents remain private to the current browser.
 
-## Run
+## Production
 
-Use Node 24. Run `npm start` and visit `http://127.0.0.1:4173`. Guest mode needs no credentials. Run `npm test` for the contract and feed checks.
+Deploy the repository root on Vercel with the Other preset and public output directory. Apply schema.sql to the dedicated Neon database before deploying. Configure the values in .env.example and connect a private Vercel Blob store in Frankfurt. Production uses the signed Alsaf launch and a first-party 90 minute cookie. No public signup, passwords or direct messages.
 
-Guests and signed-in students land on the same local home. It reopens the latest visible Reel from the beginning and links to saves, imports and history. The direct entries `/#ig` and `/#explore` clear the fragment before navigating to the official Instagram website. The mobile host controls whether this stays in-app. See the [optional mobile integration](host/README.md). SafReels never receives the Instagram login session or recommendation feed.
-
-The optional `/#clips` catalog lives in `public/feed.js`. Instagram controls playback and availability inside its own frame. A signed-in Instagram feed opens on Instagram. The local feed uses curated links and device preferences only.
-
-## Deployment and integration
-
-[Open Reels](https://reels.elsai.space/#ig) · [Alsaf setup](ALSAF.md) · [App mark](public/SafReels.png)
-
-Deploy the project root to Vercel using the Other preset. Only `public/` is served as static content. Node handlers live in `api/`. Optionally set `REEL_URLS` to a comma- or newline-separated list of up to 100 public Instagram Reel URLs and redeploy. These URLs are public editorial picks. Only validated shortcodes reach the client.
-
-The included collection is finite. Its order changes with local likes, saves and selected topics. Each public embed contacts Instagram when opened, and Instagram can restrict playback, remove posts or require sign-in. Swipe anywhere in the player by default. Tap once or choose تفاعل to enable the Instagram controls for 4.5 seconds, then tap the actual play button. Paging returns automatically without reloading the frame. Use رجّع السحب to return immediately. The kit never asks for an Instagram password.
-
-### Development
-
-Guest mode runs on Node alone. For the optional sign-in flow, run `npm install`, provision a dedicated Neon database with `schema.sql` and inject the environment variables from `.env.example` through the deployment environment. Use HTTPS for first-party secure cookies. Keep production secrets out of local tests. The Node test suite uses generated credentials.
-
-### Optional Instagram Login
-
-The public player and pasted links work without a Meta app. To import an eligible professional account’s own published Reels, configure [Instagram Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/business-login) and register the exact redirect URI `https://reels.elsai.space/api/instagram`. Use `instagram_business_basic` and the required access approval for your audience. Set `INSTAGRAM_APP_ID` and the sensitive `INSTAGRAM_APP_SECRET` in the production environment and redeploy.
-
-Authorization and callback must share a browser cookie jar. If a host opens Instagram in a separate browser, use the link import instead. The server filters up to 50 recent media items for Reel permalinks and discards the short-lived token. A first-party HttpOnly cookie passes IDs back to the same session for up to 90 seconds. Link imports remain on this device. To refresh the selection, authorize again. Personal recommendations and saved Instagram posts are outside this API.
+- A profile is linked by a server-generated account scope. Display names, avatars, handles, roles and batch membership come from verified launch data. Handles are never used as account keys. Profiles become discoverable after the first public action.
+- The feed uses native vertical scroll snap. Original media plays inline. External Instagram posts open only on demand and may require login at Instagram. Personal recommendations combine recency, engagement, follows and prior views. Explore ranks recent popular posts. The batch tab uses the active session's batch.
+- Uploads are direct to a private store via single-path signed PUTs. Signed playback links expire after 10 minutes. The initial limits are 25 MiB per clip, six upload reservations per account per day, and a soft 850 MiB store budget. No transcoding. Prefer H.264 MP4. MOV and WebM playback depends on browser codecs. The server checks container signatures and size, not the full video. Unused uploads older than an hour are swept on future uploads.
+- Members can block accounts, report posts, delete their own posts and moderate their own comment threads. The verified admin role can review reports and remove content. Check the moderation queue regularly. Review media costs, retention and moderation capacity before expanding beyond a pilot.
+- Run node scripts/check-storage.js in a linked production build environment for a disposable write/read/delete test. It never needs student credentials.

@@ -16,7 +16,7 @@ function setup(registeredLaunchUrl=home+'launch',present) {
  return {host,opened,errors}
 }
 test('guest page exposes the same two clean native targets without an automatic embed',()=>{
- const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8')
+ const html=readFileSync(new URL('../public/library.html',import.meta.url),'utf8')
  const section=html.split('<section id="landing"')[1].split('</section>')[0]
  assert.deepEqual([...section.matchAll(/<a [^>]*href="([^"]+)" rel="noreferrer"/g)].map(m=>m[1]),[reels,explore])
  assert.match(html,/<section id="stage"[^>]* hidden>/)

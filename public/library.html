@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17181f">
+<title>SafReels • ريلز الصف</title>
+<link rel="icon" href="/reels-180.png" type="image/png" sizes="180x180">
+<link rel="apple-touch-icon" href="/reels-180.png">
+<meta property="og:title" content="SafReels • ريلز الصف">
+<meta property="og:image" content="https://reels.elsai.space/SafReels.png">
+<meta property="og:image:width" content="1254">
+<meta property="og:image:height" content="1254">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap">
+<script type="module" src="/library.js"></script>
+</head>
+<body>
+<main>
+<header>
+<a href="/" aria-label="منصة الصف" class="brand" dir="ltr"><img src="/reels-180.png" width="40" height="40" fetchpriority="high" alt="">Saf<span>Reels</span></a>
+<button data-action="search" aria-label="بحث بالمختارات وروابطي" data-icon="search"></button>
+<button data-action="settings" aria-label="الإعدادات" data-icon="menu"></button>
+</header>
+<section id="landing" aria-labelledby="welcome">
+  <div class="intro">
+    <div class="feature">
+      <div class="art" aria-hidden="true"><img src="/reels-180.png" alt="" width="98" height="98"></div>
+      <small id="eyebrow">داخل الصف</small>
+      <h1 id="welcome">مختارات الصف</h1>
+      <button class="cta" data-action="resume" data-icon="play"><span>شوف الريلز</span></button>
+    </div>
+    <div class="shortcuts">
+      <button data-action="lib:المحفوظات" data-icon="bookmark">المحفوظات<b id="saved"></b></button>
+      <button data-action="lib:روابطي" data-icon="reels">روابطي<b id="imports"></b></button>
+      <button data-action="lib:السجل" data-icon="history">السجل<b id="recent"></b></button>
+    </div>
+    <h2>إنستغرام</h2>
+    <div class="destinations">
+      <a href="https://www.instagram.com/reels/" rel="noreferrer" data-icon="ig">ريلز إنستغرام<span data-icon="open"></span></a>
+      <a href="https://www.instagram.com/explore/" rel="noreferrer" data-icon="compass">إكسبلور<span data-icon="open"></span></a>
+    </div>
+  </div>
+</section>
+<section id="stage" aria-label="مشغّل المختارات" hidden>
+<div id="media"><img class="loading" src="/reels-180.png" alt="جاري فتح الريلز"></div>
+<div class="controls">
+  <div id="caption" aria-live="polite"></div>
+  <div class="hint" role="status">اضغط تشغيل داخل الريل<small>السحب يرجع تلقائياً</small></div>
+  <button data-action="interact" aria-pressed="false" aria-label="تفعيل أزرار إنستغرام مؤقتاً" hidden>تفاعل</button>
+  <button data-action="save" data-icon="bookmark" aria-label="حفظ" aria-pressed="false"></button>
+  <button data-action="more" data-icon="dots" aria-label="خيارات الريل"></button>
+</div>
+</section>
+<nav aria-label="القائمة">
+<button data-action="landing" data-icon="house" aria-current="page">الرئيسية</button>
+<button data-action="home" data-icon="reels">مختارات</button>
+<button data-action="add" data-icon="plus">أضف ريل</button>
+<button data-action="library" data-icon="user">ريلزاتي</button>
+</nav>
+</main>
+<dialog id="sheet" aria-labelledby="title">
+<div class="grip"></div>
+<div class="heading"><h2 id="title"></h2><button class="circle" data-action="close" data-icon="x" aria-label="إغلاق"></button></div>
+<div id="panel"></div>
+</dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

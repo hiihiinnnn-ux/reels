@@ -12,6 +12,12 @@ export async function exchange(token,old,env,connect=db){
     INSERT INTO safreels_sessions (session_hash,replay_hash,scope,role,batch_id,batch_role)
     VALUES (${digest(value)},${claims.replay},${claims.scope},${claims.role},${claims.batch},${claims.batchRole})
     ON CONFLICT (replay_hash) DO NOTHING RETURNING session_hash
+   ), profile AS (
+    INSERT INTO sr_people(scope,name,handle,avatar,batch)
+    SELECT ${claims.scope},${claims.name},${claims.handle},${claims.avatar},${claims.batch}::uuid
+    FROM created
+    ON CONFLICT(scope) DO UPDATE SET name=excluded.name,handle=excluded.handle,
+      avatar=excluded.avatar,batch=excluded.batch,updated=now()
    ), rotated AS (
     UPDATE safreels_sessions SET revoked=true
       WHERE session_hash=${old} AND expires_at>now() AND EXISTS (SELECT 1 FROM created)
