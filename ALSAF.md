@@ -2,7 +2,7 @@
 
 - اسم الخدمة المقترح هو **SafReels | ريلز الصف**.
 - رابط التشغيل المسجّل هو `https://reels.elsai.space/launch` بدون أي معاملات.
-- [أيقونة الخدمة](https://reels.elsai.space/mark.svg) و[التصفّح العام](https://reels.elsai.space/) و[الريلز مباشرة](https://reels.elsai.space/#ig).
+- [أيقونة الخدمة](https://reels.elsai.space/SafReels.png) و[التصفّح العام](https://reels.elsai.space/) و[الريلز مباشرة](https://reels.elsai.space/#ig).
 - يفتح الزائر الصفحة العامة بدون حساب. تفتح الريلز مباشرة للضيف وللطالب بعد الدخول من الصف.
 
 ## قبل التفعيل

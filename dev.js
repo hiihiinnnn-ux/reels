@@ -1,7 +1,7 @@
 import http from 'node:http'
 import fs from 'node:fs/promises'
 import path from 'node:path'
-const types={html:'text/html',css:'text/css',svg:'image/svg+xml',js:'text/javascript'}
+const types={html:'text/html',css:'text/css',png:'image/png',svg:'image/svg+xml',js:'text/javascript'}
 http.createServer(async(req,res)=>{
  try{
   const route=new URL(req.url,'http://localhost').pathname

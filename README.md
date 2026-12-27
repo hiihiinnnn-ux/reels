@@ -20,7 +20,7 @@ The catalog lives in `public/feed.js`. Instagram controls playback and availabil
 
 ## Deployment and integration
 
-[Open Reels](https://reels.elsai.space/#ig) · [Alsaf setup](ALSAF.md) · [App mark](public/mark.svg)
+[Open Reels](https://reels.elsai.space/#ig) · [Alsaf setup](ALSAF.md) · [App mark](public/SafReels.png)
 
 Deploy the project root to Vercel using the Other preset. Only `public/` is served as static content. Node handlers live in `api/`. Optionally set `REEL_URLS` to a comma- or newline-separated list of up to 100 public Instagram Reel URLs and redeploy. These URLs are public editorial picks. Only validated shortcodes reach the client.
 
