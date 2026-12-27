@@ -13,6 +13,7 @@ export function sandbox(){
   return {id:p.id}
  }
  for(const [i,u] of [[0,0],[2,1],[1,2]])add(people[u],{ig:clips[i].id,caption:clips[i].title})
+ add(people[1],{src:'/loop.mp4',cover:'/loop.jpg',caption:'تجربة رسم ثلاثي الأبعاد بالكود'})
  const byId=id=>people.find(u=>u.id===id)
  return d=>{
   const p=posts.find(p=>p.id===d.post)

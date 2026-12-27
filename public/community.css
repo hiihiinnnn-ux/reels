@@ -90,7 +90,7 @@ video{display:block}
 .igcard p{max-height:32%;overflow:auto;font-size:18px;line-height:1.65}
 .pad{padding:10px 18px 16px;animation:in .3s ease}
 .stats{gap:12px;text-align:center;margin:16px 0}
-.stats button,.stats div{flex:1;flex-direction:column;gap:0;font-size:12px;color:var(--muted)}
+.stats button,.stats div{display:flex;align-items:center;flex:1;flex-direction:column;gap:0;font-size:12px;color:var(--muted)}
 .stats b{font-size:19px;font-weight:600;color:var(--ink)}
 .stats .avatar{width:clamp(66px,20vw,88px);font-size:30px;border:3px solid var(--bg);outline:2px solid var(--accent)}
 .tools{margin-top:16px;gap:8px}
@@ -151,3 +151,11 @@ dialog iframe{width:100%;height:60dvh;border-radius:17px;border:0;background:whi
  nav button{height:36px;font-size:0;gap:0}nav [data-do=compose]{width:36px;height:36px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.poster.aurora{background:radial-gradient(ellipse at 75% 26%,#aff5ff70,transparent 28%),repeating-radial-gradient(ellipse at 14% 92%,#b3deff32 0 1px,transparent 1px 12px),linear-gradient(144deg,#052944,#197c97 55%,#071834)}
+.poster.orbit{background:radial-gradient(ellipse at 30% 26%,#b89fff6b,transparent 36%),repeating-radial-gradient(circle at 83% 10%,#d8c8ff2b 0 1.5px,transparent 1.5px 19px),linear-gradient(145deg,#383574,#5942a7 55%,#121938)}
+.poster.beam{background:linear-gradient(148deg,transparent 35%,#99bdff6b,transparent 58%),repeating-linear-gradient(58deg,#cae5ff1a 0 1px,transparent 1px 20px),linear-gradient(167deg,#153277,#253345)}
+.igcard{margin-inline-end:18px;text-shadow:0 2px 8px #02081580}
+.igcard .secondary{text-shadow:none}
+#view:has(.stream){overflow:hidden}
+@media(max-width:355px){.stats{gap:7px}.stats .avatar{width:60px}.brand{font-size:18px}.brand img{width:31px;height:31px}.tools>*{padding-inline:9px}.chip{padding-inline:10px}.tabs button{font-size:12px}}

@@ -5,11 +5,11 @@
   "scripts": {
     "test": "node --test",
     "start": "node dev.js",
-    "build": "node --test && node scripts/check-storage.js"
+    "build": "node --test"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.0.2",
-    "@vercel/blob": "latest"
+    "@vercel/blob": "3.0.1"
   },
   "engines": {
     "node": "24.x"

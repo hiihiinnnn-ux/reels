@@ -85,13 +85,18 @@ function profile(p){
 }
 const tab=(mode,title)=>btn('tab:'+mode,'',title,mode===route.mode?'on':'')
 const paging=()=>more?'<div class="line" style="justify-content:center" id="more">'+btn('more','','عرض المزيد','quiet')+'</div>':''
+function poster(p){
+ if(p.cover)return '<img class="poster" alt="" loading="lazy" src="'+esc(p.cover)+'">'
+ const kind=p.ig==='DclWWqHo3DV'?'':p.ig?['','aurora','orbit','beam'][Array.from(p.ig).reduce((v,c)=>v+c.charCodeAt(0),0)%4]:'beam'
+ return kind?'<div class="poster '+kind+'"></div>':'<img class="poster" src="/campus.svg" alt="">'
+}
 function tile(p){
- return '<button data-do="open:'+p.id+'" class="tile"><img class="poster" alt="" loading="lazy" src="'+esc(p.cover||'/campus.svg')+'">'+icon(p.ig?'ig':'reels')+'<span>'+esc(p.caption||p.name)+'</span></button>'
+ return '<button data-do="open:'+p.id+'" class="tile">'+poster(p)+icon(p.ig?'ig':'reels')+'<span>'+esc(p.caption||p.name)+'</span></button>'
 }
 function reel(p,back=false){
  const mark=(k,i,label,count='',flag=false)=>btn(k+':'+p.id,i,count,'mark '+(flag?'on':''),label)
  return '<article class="reel" data-id="'+p.id+'">'+(p.ig?
-  '<img class="poster" src="/campus.svg" alt=""><div class="igcard">'+icon('ig')+'<p>'+esc(p.caption||'ريل من إنستغرام')+'</p>'+btn('ig:'+p.ig,'play','شوف الريل','secondary')+'</div>':
+  poster(p)+'<div class="igcard">'+icon('ig')+'<p>'+esc(p.caption||'ريل من إنستغرام')+'</p>'+btn('ig:'+p.ig,'play','شوف الريل','secondary')+'</div>':
   '<video playsinline muted loop preload="none"'+attr('poster',p.cover)+'></video>'+btn('play:'+p.id,'play','','tap','تشغيل أو إيقاف')+btn('sound',muted?'mute':'sound','','speaker','الصوت'))+
  '<div class="shade"></div>'+(back?btn('back','back','','back','رجوع'):'')+
  '<div class="caption"><div class="line">'+person(p)+(p.author===me.id?'':btn('follow:'+p.author,'',p.followed?'متابَع':'متابعة','chip'))+'</div>'+
@@ -182,6 +187,7 @@ async function go(mode='forYou',args={}){
  dialog.close()
  if(!me)return guest()
  const token=++epoch
+ if(location.hash.startsWith('#post-')&&mode!=='post')history.replaceState(null,'',location.pathname)
  const old=route
  if(old&&mode!==old.mode&&!args.returning)previous=old
  route={mode,...args};delete route.returning
@@ -330,7 +336,7 @@ function compose(ig=false){
   }finally{uploading=false;send.textContent=original;input.disabled=false}
  })
 }
-const reload=()=>go(route.mode,route)
+const reload=()=>{const {detail,...args}=route;return go(route.mode,args)}
 async function act(a,arg,extra,b){
  const p=posts.find(p=>p.id===arg)
  if(a==='close'){dialog.close();return}
@@ -341,7 +347,7 @@ async function act(a,arg,extra,b){
   return start()
  }
  if(a==='settings')return settings()
- if(!me){if(a==='home')return guest();return act('demo')}
+ if(!me){if(a==='home')return guest();if(a==='search'){await act('demo');return act('search')}return act('demo')}
  if(a==='home')return go()
  if(a==='tab')return go(arg)
  if(a==='back'){
