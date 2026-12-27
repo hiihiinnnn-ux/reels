@@ -4,7 +4,7 @@ import {createHmac,randomBytes,randomUUID} from 'node:crypto'
 import {verify, cookie, current, digest, newSession} from '../lib/auth.js'
 import launch,{exchange} from '../api/launch.js'
 import session from '../api/session.js'
-import {ranked,parseURL,getItem,configure,clips} from '../public/feed.js'
+import {ranked,parseURL,parseLinks,getItem,configure,clips} from '../public/feed.js'
 
 const env={MINI_APP_ID:randomUUID(),MINI_APP_SHARED_SECRET:randomBytes(32).toString('hex')}
 const id=randomUUID(),now=Math.floor(Date.now()/1000)
@@ -64,7 +64,7 @@ test('public catalog exports only validated codes and never tracking parameters'
  process.env.REEL_URLS='https://www.instagram.com/reel/DVWQ6RgGUXy/?igsh=private https://invalid.org/reel/DVWQ6RgGUXy/'
  await session({method:'GET',headers:{}},res)
  delete process.env.REEL_URLS
- assert.deepEqual(JSON.parse(res.body),{active:false,catalog:['DVWQ6RgGUXy']})
+ assert.deepEqual(JSON.parse(res.body),{active:false,instagram:false,catalog:['DVWQ6RgGUXy']})
 })
 test('Instagram URL parser enforces the HTTPS host and direct Reel path',()=>{
  for(const u of ['https://instagram.com/reel/DVWQ6RgGUXy','https://m.instagram.com/porsche/reels/DVWQ6RgGUXy/?igsh=abc'])assert.equal(parseURL(u),'DVWQ6RgGUXy')
@@ -73,11 +73,26 @@ test('Instagram URL parser enforces the HTTPS host and direct Reel path',()=>{
 })
 test('interest ranking, deduplication, imports and hiding apply together',()=>{
  const state={saved:[],liked:[],hidden:['luna'],topics:['العراق'],imports:[clips[0].id,clips[0].id]}
- const list=ranked(state,true)
+ const list=ranked(state)
  assert.equal(list[0].topic,'العراق')
  assert.equal(list.length,clips.length)
  assert(!ranked(state).some(x=>x.id==='luna'))
  configure(['DW6MVDDDbh1','<invalid>','ABcd9876xyz','ABcd9876xyz'])
  assert.equal(clips.filter(x=>x.id==='ABcd9876xyz').length,1)
  assert(!clips.some(x=>x.id==='<invalid>'))
+})
+
+test('every default entry is an Instagram Reel, even for old preferences',()=>{
+ for(const firstIG of [true,false,undefined]){
+  const list=ranked({hidden:[],liked:[],saved:[],topics:[],imports:[],firstIG})
+  assert.ok(list.length>0)
+  assert.ok(list.every(x=>parseURL('https://www.instagram.com/reel/'+x.id+'/')===x.id))
+ }
+ for(const legacy of ['luna','sunset','aurora','ig'])assert.equal(getItem(legacy),null)
+})
+test('pasted links are deduplicated and validation rejects mixed invalid input',()=>{
+ const a='https://instagram.com/reel/DVWQ6RgGUXy/'
+ const b='https://www.instagram.com/reel/DclWWqHo3DV/'
+ assert.deepEqual(parseLinks(a+'?igsh=foo\n'+b+'، '+a),['DVWQ6RgGUXy','DclWWqHo3DV'])
+ for(const raw of ['',a+' https://invalid.test/',Array(101).fill(b).join(' ')])assert.deepEqual(parseLinks(raw),[])
 })

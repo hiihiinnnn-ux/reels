@@ -1,6 +1,6 @@
 # EL Reels Kit
 
-A mobile-first web toolkit by Ali Raed for building immersive short-form feeds with Instagram embeds, original motion scenes, and touch-first navigation.
+A mobile-first web toolkit by Ali Raed for building swipeable Instagram Reels feeds with touch navigation, personal collections and link imports.
 
 **[Try SafReels](https://reels.elsai.space)** · The Arabic, RTL reference app for Alsaf.
 
@@ -8,7 +8,7 @@ A mobile-first web toolkit by Ali Raed for building immersive short-form feeds w
 
 - A vertical player with swipe, keyboard, trackpad and button navigation.
 - Public Instagram Reel links with an external fallback. No media downloads or Instagram credentials.
-- Three original animated landscapes with generated ambient audio, seeking and reduced motion support.
+- Direct access to Reels on every launch, multi-link import and reduced-motion support.
 - Local bookmarks, history, search, topic preferences and device-local ranking.
 - Optional server-side Alsaf sign-in with short-lived sessions and single-use exchange tokens.
 
@@ -20,7 +20,7 @@ The catalog lives in `public/feed.js`. Instagram controls playback and availabil
 
 ## Deployment and integration
 
-[Open the Instagram tab](https://reels.elsai.space/#ig) · [Alsaf setup](ALSAF.md) · [App mark](public/mark.svg)
+[Open Reels](https://reels.elsai.space/#ig) · [Alsaf setup](ALSAF.md) · [App mark](public/mark.svg)
 
 Deploy the project root to Vercel using the Other preset. Only `public/` is served as static content. Node handlers live in `api/`. Optionally set `REEL_URLS` to a comma- or newline-separated list of up to 100 public Instagram Reel URLs and redeploy. These URLs are public editorial picks. Only validated shortcodes reach the client.
 
@@ -29,3 +29,9 @@ The included collection is finite. Its order changes with local likes, saves and
 ### Development
 
 Guest mode runs on Node alone. For the optional sign-in flow, run `npm install`, provision a dedicated Neon database with `schema.sql` and inject the environment variables from `.env.example` through the deployment environment. Use HTTPS for first-party secure cookies. Keep production secrets out of local tests. The Node test suite uses generated credentials.
+
+### Optional Instagram Login
+
+The public player and pasted links work without a Meta app. To import an eligible professional account’s own published Reels, configure [Instagram Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/business-login) and register the exact redirect URI `https://reels.elsai.space/api/instagram`. Use `instagram_business_basic` and the required access approval for your audience. Set `INSTAGRAM_APP_ID` and the sensitive `INSTAGRAM_APP_SECRET` in the production environment and redeploy.
+
+Authorization and callback must share a browser cookie jar. If a host opens Instagram in a separate browser, use the link import instead. The server filters up to 50 recent media items for Reel permalinks and discards the short-lived token. A first-party HttpOnly cookie passes IDs back to the same session for up to 90 seconds. Link imports remain on this device. To refresh the selection, authorize again. Personal recommendations and saved Instagram posts are outside this API.

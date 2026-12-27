@@ -5,7 +5,7 @@ const types={html:'text/html',css:'text/css',svg:'image/svg+xml',js:'text/javasc
 http.createServer(async(req,res)=>{
  try{
   const route=new URL(req.url,'http://localhost').pathname
-  if(['/launch','/api/launch','/api/session'].includes(route)){
+  if(['/launch','/api/launch','/api/session','/api/instagram'].includes(route)){
    const handler=await import('./api/'+route.split('/').at(-1)+'.js')
    return await handler.default(req,res)
   }
