@@ -7,7 +7,6 @@ const explore = 'https://www.instagram.com/explore/'
 // data. present() must use the OS browser UI, never the app's privileged WebView.
 export function createSafReels({registeredLaunchUrl, present, onError}) {
   const enabled = registeredLaunchUrl === launch
-  let initial = true
   let presenting = false
   function open(destination) {
     if (presenting) return
@@ -18,13 +17,10 @@ export function createSafReels({registeredLaunchUrl, present, onError}) {
   }
   return {
     // true means cancel WebView navigation. false means run normal host policy.
-    // afterExchange comes from the host's own launch state, never the page.
-    intercept({url, topLevel, userInitiated, afterExchange}) {
+    intercept({url, topLevel, userInitiated}) {
       if (!enabled || topLevel !== true) return false
-      const firstReels = initial && afterExchange === true && url === reels
-      if (userInitiated !== true && !firstReels) return false
+      if (userInitiated !== true) return false
       if (url !== reels && url !== explore) return false
-      initial = false
       open(url === reels ? reels : explore)
       return true
     }

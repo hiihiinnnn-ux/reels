@@ -25,25 +25,37 @@
 </header>
 <section id="landing" aria-labelledby="welcome">
   <div class="intro">
-    <div class="art" aria-hidden="true"><img src="/reels-180.png" alt="" width="118" height="118"></div>
-    <h1 id="welcome">ريلز إنستغرام</h1>
-    <p>حتى تشوف اقتراحاتك، سجّل دخولك بإنستغرام إذا طلب منك.</p>
-    <a class="cta" href="https://www.instagram.com/reels/" rel="noreferrer" data-icon="reels">افتح الريلز</a>
-    <a class="discover" href="https://www.instagram.com/explore/" rel="noreferrer" data-icon="compass">إكسبلور إنستغرام</a>
-    <small>حسب جهازك، ممكن ينفتح تطبيق إنستا أو المتصفّح.</small>
+    <div class="feature">
+      <div class="art" aria-hidden="true"><img src="/reels-180.png" alt="" width="98" height="98"></div>
+      <small id="eyebrow">داخل الصف</small>
+      <h1 id="welcome">مختارات الصف</h1>
+      <button class="cta" data-action="resume" data-icon="play"><span>شوف الريلز</span></button>
+    </div>
+    <div class="shortcuts">
+      <button data-action="lib:المحفوظات" data-icon="bookmark">المحفوظات<b id="saved"></b></button>
+      <button data-action="lib:روابطي" data-icon="reels">روابطي<b id="imports"></b></button>
+      <button data-action="lib:السجل" data-icon="history">السجل<b id="recent"></b></button>
+    </div>
+    <h2>إنستغرام</h2>
+    <div class="destinations">
+      <a href="https://www.instagram.com/reels/" rel="noreferrer" data-icon="ig">ريلز إنستغرام<span data-icon="open"></span></a>
+      <a href="https://www.instagram.com/explore/" rel="noreferrer" data-icon="compass">إكسبلور<span data-icon="open"></span></a>
+    </div>
   </div>
 </section>
 <section id="stage" aria-label="مشغّل المختارات" hidden>
 <div id="media"><img class="loading" src="/reels-180.png" alt="جاري فتح الريلز"></div>
 <div class="controls">
   <div id="caption" aria-live="polite"></div>
+  <div class="hint" role="status">اضغط تشغيل داخل الريل<small>السحب يرجع تلقائياً</small></div>
+  <button data-action="interact" aria-pressed="false" aria-label="تفعيل أزرار إنستغرام مؤقتاً" hidden>تفاعل</button>
   <button data-action="save" data-icon="bookmark" aria-label="حفظ" aria-pressed="false"></button>
   <button data-action="more" data-icon="dots" aria-label="خيارات الريل"></button>
 </div>
 </section>
 <nav aria-label="القائمة">
-<button data-action="landing" data-icon="reels" aria-current="page">ريلز</button>
-<button data-action="home" data-icon="grid">مختارات</button>
+<button data-action="landing" data-icon="house" aria-current="page">الرئيسية</button>
+<button data-action="home" data-icon="reels">مختارات</button>
 <button data-action="add" data-icon="plus">أضف ريل</button>
 <button data-action="library" data-icon="user">ريلزاتي</button>
 </nav>

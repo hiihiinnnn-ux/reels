@@ -42,3 +42,7 @@ export function parseLinks(value){
  const ids=lines.map(parseURL)
  return ids.every(Boolean)?[...new Set(ids)]:[]
 }
+
+export function lastReel({recent,hidden}){
+ return recent.filter(id=>!hidden.includes(id)).map(getItem).find(Boolean)
+}

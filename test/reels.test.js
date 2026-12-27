@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHmac,randomBytes,randomUUID} from 'node:crypto'
 import {verify, cookie, current, digest, newSession} from '../lib/auth.js'
-import launch,{exchange} from '../api/launch.js'
+import launch,{exchange,handleLaunch} from '../api/launch.js'
 import session from '../api/session.js'
-import {ranked,parseURL,parseLinks,getItem,configure,clips} from '../public/feed.js'
+import {lastReel,ranked,parseURL,parseLinks,getItem,configure,clips} from '../public/feed.js'
 
 const env={MINI_APP_ID:randomUUID(),MINI_APP_SHARED_SECRET:randomBytes(32).toString('hex')}
 const id=randomUUID(),now=Math.floor(Date.now()/1000)
@@ -95,4 +95,21 @@ test('pasted links are deduplicated and validation rejects mixed invalid input',
  const b='https://www.instagram.com/reel/DclWWqHo3DV/'
  assert.deepEqual(parseLinks(a+'?igsh=foo\n'+b+'، '+a),['DVWQ6RgGUXy','DclWWqHo3DV'])
  for(const raw of ['',a+' https://invalid.test/',Array(101).fill(b).join(' ')])assert.deepEqual(parseLinks(raw),[])
+})
+
+test('successful Alsaf exchange opens the local home without a direct-entry fragment',async()=>{
+ const res=response()
+ await handleLaunch({url:'/launch?exchange_token=sample',method:'GET',headers:{}},res,async token=>{
+  assert.equal(token,'sample')
+  return cookie(newSession())
+ })
+ assert.equal(res.status,303)
+ assert.equal(res.headers.Location,'/')
+ assert.match(res.headers['Set-Cookie'],/HttpOnly/)
+})
+test('resume skips hidden items, supports shared links, and resets on clear',()=>{
+ const hidden=[clips[0].id]
+ assert.equal(lastReel({recent:[],hidden}),undefined)
+ assert.equal(lastReel({recent:hidden,hidden}),undefined)
+ assert.equal(lastReel({recent:[...hidden,'Aa123456789',clips[1].id],hidden}).id,'Aa123456789')
 })

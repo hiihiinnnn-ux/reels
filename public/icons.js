@@ -1,4 +1,6 @@
 const shapes = {
+ house:'M3 10 12 3l9 7v9q0 2-2 2h-4v-7H9v7H5q-2 0-2-2Z',
+ play:'M6 4q0-2 2-1l12 8q1.5 1 0 2L8 21q-2 1-2-1Z',
  menu:'M3 5h18M3 12h18M3 19h18',
  user:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-1a8 6 0 0 1 16 0v1Z',
  reels:'M7 3h10q4 0 4 4v10q0 4-4 4H7q-4 0-4-4V7q0-4 4-4ZM3 9h18M7 3l4 6m2-6 4 6m-7 3v6l5-3Z',

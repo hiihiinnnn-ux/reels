@@ -19,15 +19,19 @@ export async function exchange(token,old,env,connect=db){
  if(rows.length!==1)throw new Error('Invalid launch')
  return cookie(value)
 }
-export default async function launch(req,res){
+export async function handleLaunch(req,res,redeem){
  noStore(res)
  try{
   const tokens=new URL(req.url,'https://safreels.invalid').searchParams.getAll('exchange_token')
   if(req.method!=='GET'||tokens.length!==1)throw new Error()
-  const result=await exchange(tokens[0],current(req),process.env)
-  res.writeHead(303,{'Set-Cookie':result,Location:'/#ig'})
+  const result=await redeem(tokens[0],current(req),process.env)
+  res.writeHead(303,{'Set-Cookie':result,Location:'/'})
  }catch{
   res.writeHead(303,{'Set-Cookie':cookie(''),Location:'/reopen.html'})
  }
  res.end()
+}
+
+export default function launch(req,res){
+ return handleLaunch(req,res,exchange)
 }

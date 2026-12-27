@@ -23,15 +23,15 @@ test('guest page exposes the same two clean native targets without an automatic 
  assert.doesNotMatch(html,/id="arrows"|data-action="(prev|next)"/)
  assert.doesNotMatch(html,/<iframe|http-equiv="refresh"/i)
 })
-test('host accepts just the first automatic Reels request after the exchange',async()=>{
+test('host never auto-opens Instagram after the exchange',async()=>{
  const {host,opened}=setup()
  for(const url of [home+'launch?exchange_token=sample',home+'reopen.html',home+'?subject_id=x',home+'#ig-ready',home+'#DclWWqHo3DV']){
   assert.equal(host.intercept({...launchEvent,url}),false)
  }
- assert.equal(host.intercept(launchEvent),true)
+ assert.equal(host.intercept(launchEvent),false)
  await flush()
  assert.equal(host.intercept(launchEvent),false)
- assert.deepEqual(opened,[reels])
+ assert.deepEqual(opened,[])
 })
 test('other services retain the original host navigation policy',async()=>{
  for(const source of ['https://other.example/launch',home+'launch?test',home,undefined]){
@@ -62,7 +62,7 @@ test('only user-tapped top level Reels and Explore routes are consumed',async()=
 test('failed in-app presentation allows a manual retry',async()=>{
  let attempts=0
  const {host,errors}=setup(undefined,async()=>{ if(++attempts===1)throw Error() })
- host.intercept(launchEvent)
+ host.intercept(tap)
  await flush()
  assert.deepEqual(errors,[true])
  assert.equal(host.intercept(tap),true)

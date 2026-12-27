@@ -1,6 +1,7 @@
 import {openEntry,reelsURL as instagram} from './entry.js'
 import {icon} from './icons.js'
-import {getItem,parseURL,parseLinks,ranked,all,configure,validId} from './feed.js'
+import {bindPlayer} from './gestures.js'
+import {lastReel,getItem,parseURL,parseLinks,ranked,all,configure,validId} from './feed.js'
 
 const $=q=>document.querySelector(q)
 const media=$('#media'),stage=$('#stage'),sheet=$('#sheet'),panel=$('#panel')
@@ -9,7 +10,9 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const url=id=>'https://www.instagram.com/reel/'+id+'/'
 const flags=['saved','liked','hidden','imports','recent','topics']
 let state,key,user=false,feed=[],pos=0,item,canConnect=false
-let loadTimer,toastTimer,changing=false,touch
+let loadTimer,toastTimer,changing=false
+const interactButton=action('interact')
+const resetPlayer=bindPlayer({stage,media,button:interactButton,move,reduce,blocked:()=>changing||sheet.open||!item})
 function restore(){
  state=Object.fromEntries(flags.map(k=>[k,[]]))
  try{
@@ -37,6 +40,8 @@ function labels(){
  action('save').setAttribute('aria-pressed',state.saved.includes(item.id))
 }
 function showEmbed(){
+ resetPlayer()
+ interactButton.hidden=true
  media.innerHTML='<div class="frame"><div class="fallback">'+icon('ig')+'<p>جاري فتح الريل…</p></div></div>'
  const f=document.createElement('iframe')
  f.title=item.title;f.referrerPolicy='strict-origin';f.allow='fullscreen; picture-in-picture; encrypted-media'
@@ -44,11 +49,13 @@ function showEmbed(){
  const box=$('.frame')
  function fallback(){
   if(!box.isConnected||!f.isConnected)return
+  resetPlayer()
+  interactButton.hidden=true
   f.remove()
   box.innerHTML='<div class="fallback">'+icon('ig')+'<p>ما كدرنا نعرض الريل هنا. جرّب مرة ثانية أو افتحه بإنستغرام.</p><button class="cta" data-action="retry">إعادة المحاولة</button></div>'
  }
  f.addEventListener('error',fallback)
- f.addEventListener('load',()=>{if(f.isConnected){clearTimeout(loadTimer);box.querySelector('.fallback')?.remove()}})
+ f.addEventListener('load',()=>{if(f.isConnected){clearTimeout(loadTimer);interactButton.hidden=false;box.querySelector('.fallback')?.remove()}})
  loadTimer=setTimeout(fallback,10500)
  box.append(f)
 }
@@ -59,6 +66,12 @@ function setPlayer(active){
  action(active?'home':'landing').setAttribute('aria-current','page')
 }
 function landing(){
+ resetPlayer()
+ const last=lastReel(state)
+ $('#eyebrow').textContent=last?'آخر ريل فتحته':'داخل الصف'
+ $('#welcome').textContent=last?.title||'مختارات الصف'
+ $('#landing .cta span').textContent=last?'كمّل المشاهدة':'شوف الريلز'
+ for(const name of ['saved','imports','recent'])$('#'+name).textContent=state[name].length
  clearTimeout(loadTimer)
  media.replaceChildren()
  item=null
@@ -91,13 +104,14 @@ function rebuild(id){
  }
  feed=next;pos=Math.max(0,feed.findIndex(x=>x.id===id));show()
 }
-async function move(delta){
+async function move(delta,offset=0){
  if(changing||sheet.open||!item)return
+ resetPlayer()
  changing=true
  const d=delta*stage.clientHeight
  const layers=[media,$('#caption')]
  const fly=(a,b,dur)=>Promise.all(layers.map(l=>l.animate([
-  {transform:'translateY('+a+'px)',opacity:a?.5:1},
+  {transform:'translateY('+(a||(l===media?offset:0))+'px)',opacity:a?.5:1},
   {transform:'translateY('+b+'px)',opacity:b?.5:1}
  ],{duration:reduce?0:dur,easing:'cubic-bezier(.23,.72,.27,1)'}).finished))
  try{
@@ -115,6 +129,7 @@ function toggle(k,id=item.id){
  return !active
 }
 function modal(title,html){
+ resetPlayer()
  $('#title').textContent=title;panel.innerHTML=html
  if(!sheet.open)sheet.showModal()
  sheet.scrollTop=0
@@ -196,7 +211,7 @@ async function copy(text){
 }
 const actions={
  close:()=>sheet.close(),search,add,library,settings,share,
- landing,home:()=>rebuild(),instagram:instagramAccount,
+ landing,resume:()=>rebuild(lastReel(state)?.id),home:()=>rebuild(),instagram:instagramAccount,
  next:()=>{sheet.close();move(1)},prev:()=>{sheet.close();move(-1)},retry:show,
  save:()=>toast(toggle('saved')?'انحفظ بريلزاتي':'انشال من المحفوظات'),
  like:()=>{const liked=toggle('liked');sheet.close();toast(liked?'عجبك الريل':'انشال إعجابك')},
@@ -217,13 +232,12 @@ const actions={
  hidden:()=>modal('المقاطع المخفية','<p>اضغط على المقطع حتى ترجّعه.</p>'+links(state.hidden.map(getItem))),
  privacy:()=>modal('الخصوصية',row('hidden','hide','المقاطع المخفية','<i>'+state.hidden.length+'</i>')+row('clear','history','مسح بياناتي من الجهاز')+'<small>ريلزاتك وإعجاباتك تبقى على جهازك. المقاطع تنعرض من إنستغرام مباشرة.</small>'),
  clear:()=>modal('مسح بيانات الجهاز','<p>راح تنحذف المحفوظات والإعجابات والروابط والسجل والتفضيلات المحلية.</p>'+row('erase','history','تأكيد المسح')+row('close','x','تراجع')),
- erase:()=>{localStorage.removeItem(key);restore();sheet.close();rebuild();toast('تم المسح')},
+ erase:()=>{localStorage.removeItem(key);restore();sheet.close();landing();toast('تم المسح')},
  logout:async()=>{const res=await fetch('/api/session',{method:'POST',headers:{'X-SafReels':'logout'}});if(res.ok)location.replace('/')}
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-action]')
  if(!b||!state||changing)return
- if(b===action('landing')&&!item){$('#landing .cta').click();return}
  const [a,arg]=b.dataset.action.split(':')
  if(a==='item')select(arg)
  else if(a==='topic'){toggle('topics',arg);actions.topics()}
@@ -241,25 +255,9 @@ sheet.addEventListener('touchend',e=>{
  if(sheetStart!=null&&e.changedTouches[0].clientY-sheetStart>56)sheet.close()
  sheetStart=null
 },{passive:true})
-stage.addEventListener('touchstart',e=>{
- touch=e.touches.length===1&&!e.target.closest('input,button,a')?e.touches[0]:null
-},{passive:true})
-stage.addEventListener('touchmove',e=>{
- if(!touch||changing||reduce)return
- const distance=e.touches[0].clientY-touch.clientY
- if(Math.abs(distance)>8)media.style.transform='translateY('+Math.max(-100,Math.min(100,distance*.44))+'px)'
-},{passive:true})
-stage.addEventListener('touchend',e=>{
- media.style.transform=''
- if(!touch)return
- const y=touch.clientY-e.changedTouches[0].clientY,x=touch.clientX-e.changedTouches[0].clientX
- touch=null
- if(Math.abs(y)>44&&Math.abs(y)>Math.abs(x)){e.preventDefault();move(Math.sign(y))}
-},{passive:false})
-stage.addEventListener('touchcancel',()=>{touch=null;media.style.transform=''})
-let wheel=0
+let wheel=-Infinity
 window.addEventListener('wheel',e=>{
- if(!item||sheet.open||Math.abs(e.deltaY)<17||performance.now()-wheel<520)return
+ if(!item||sheet.open||e.ctrlKey||Math.abs(e.deltaY)<17||performance.now()-wheel<520)return
  wheel=performance.now();move(Math.sign(e.deltaY))
 },{passive:true})
 window.addEventListener('keydown',e=>{
