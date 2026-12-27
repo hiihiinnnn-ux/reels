@@ -1,3 +1,4 @@
+import {openEntry,reelsURL as instagram} from './entry.js'
 import {icon} from './icons.js'
 import {getItem,parseURL,parseLinks,ranked,all,configure,validId} from './feed.js'
 
@@ -5,7 +6,6 @@ const $=q=>document.querySelector(q)
 const media=$('#media'),stage=$('#stage'),sheet=$('#sheet'),panel=$('#panel')
 const action=name=>$('[data-action="'+name+'"]')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
-const instagram='https://www.instagram.com/reels/'
 const url=id=>'https://www.instagram.com/reel/'+id+'/'
 const flags=['saved','liked','hidden','imports','recent','topics']
 let state,key,user=false,feed=[],pos=0,item,canConnect=false
@@ -33,6 +33,7 @@ function icons(){
  document.querySelectorAll('[data-icon]').forEach(b=>{b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon));delete b.dataset.icon})
 }
 function labels(){
+ if(!item)return
  action('save').setAttribute('aria-pressed',state.saved.includes(item.id))
 }
 function showEmbed(){
@@ -51,7 +52,21 @@ function showEmbed(){
  loadTimer=setTimeout(fallback,10500)
  box.append(f)
 }
+function setPlayer(active){
+ $('#landing').hidden=active
+ stage.hidden=!active
+ action(active?'landing':'home').removeAttribute('aria-current')
+ action(active?'home':'landing').setAttribute('aria-current','page')
+}
+function landing(){
+ clearTimeout(loadTimer)
+ media.replaceChildren()
+ item=null
+ setPlayer(false)
+ history.replaceState(null,'',location.pathname)
+}
 function show(){
+ setPlayer(true)
  clearTimeout(loadTimer)
  item=feed[pos]
  const caption=$('#caption')
@@ -119,7 +134,7 @@ function library(name='روابطي'){
  modal('ريلزاتي',chips(Object.keys(map),[name],'lib')+intro+links(entries)+'<small>القائمة محفوظة على جهازك.</small>')
 }
 function search(){
- modal('بحث','<input class="field" maxlength="300" type="search" placeholder="عنوان، موضوع، أو رابط ريل" aria-label="بحث"><div id="results"></div>')
+ modal('بحث بالمختارات وروابطي','<input class="field" maxlength="300" type="search" placeholder="عنوان، موضوع، أو رابط ريل" aria-label="بحث"><div id="results"></div>')
  const field=$('input[type=search]')
  function update(){
   const q=field.value.trim(),code=parseURL(q)
@@ -130,7 +145,7 @@ function search(){
 }
 function settings(){
  modal('الإعدادات',
-   row('instagram','ig','ربط حساب إنستا')+
+   row('instagram','ig','إنستغرام')+
    row('topics','compass','اهتماماتي')+
    row('privacy','settings','الخصوصية')+
    (user?row('logout','back','تسجيل الخروج'):'')+
@@ -139,12 +154,11 @@ function settings(){
 function instagramAccount(){
  const connect=canConnect
    ? '<a class="cta" href="/api/instagram?start=1">'+icon('ig')+'ربط حساب احترافي</a><small>نستورد روابط ريلزاتك المنشورة مرّة وحدة بعد موافقتك.</small>'
-   : '<small>الربط المباشر للحسابات الاحترافية بعده ما تفعّل.</small>'
- modal('ربط حساب إنستا',
-   '<p>حتى تباوع ريلزاتك بالصف، انسخ روابطها من إنستا وأضفها هنا.</p>'+
-   row('add','plus','أضف روابط ريلزاتك')+
-   '<a class="row" rel="noreferrer" href="'+instagram+'">'+icon('open')+'شوف اقتراحات حسابك بإنستا</a>'+
-   '<small>اقتراحات حسابك الشخصي تبقى داخل إنستا.</small>'+connect)
+   : ''
+ modal('إنستغرام',
+   '<a class="row" rel="noreferrer" href="'+instagram+'">'+icon('reels')+'افتح الريلز</a>'+
+   '<small>تسجّل دخولك عند إنستغرام نفسه. الصف ما يستلم كلمة السر أو اقتراحات حسابك.</small>'+
+   row('add','plus','أضف روابط إلى ريلزاتي')+connect)
 }
 function importReels(ids){
  state.imports=[...new Set([...ids,...state.imports])].slice(0,150)
@@ -182,13 +196,15 @@ async function copy(text){
 }
 const actions={
  close:()=>sheet.close(),search,add,library,settings,share,
- home:()=>rebuild(),instagram:instagramAccount,
- next:()=>move(1),prev:()=>move(-1),retry:show,
+ landing,home:()=>rebuild(),instagram:instagramAccount,
+ next:()=>{sheet.close();move(1)},prev:()=>{sheet.close();move(-1)},retry:show,
  save:()=>toast(toggle('saved')?'انحفظ بريلزاتي':'انشال من المحفوظات'),
  like:()=>{const liked=toggle('liked');sheet.close();toast(liked?'عجبك الريل':'انشال إعجابك')},
  native:async()=>{try{await navigator.share({title:item.title,url:location.origin+'/#'+item.id});sheet.close()}catch{}},
  copy:()=>copy(location.origin+'/#'+item.id),original:()=>copy(url(item.id)),
  more:()=>modal('خيارات الريل',
+   row('next','reels','الريل التالي')+
+   row('prev','history','الريل السابق')+
    row('share','send','مشاركة')+
    row('like','heart',state.liked.includes(item.id)?'إلغاء إعجابي بالصف':'إعجاب بالصف')+
    row('hide','hide','ما يهمني')+
@@ -206,7 +222,8 @@ const actions={
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-action]')
- if(!b||!item||changing)return
+ if(!b||!state||changing)return
+ if(b===action('landing')&&!item){$('#landing .cta').click();return}
  const [a,arg]=b.dataset.action.split(':')
  if(a==='item')select(arg)
  else if(a==='topic'){toggle('topics',arg);actions.topics()}
@@ -242,7 +259,7 @@ stage.addEventListener('touchend',e=>{
 stage.addEventListener('touchcancel',()=>{touch=null;media.style.transform=''})
 let wheel=0
 window.addEventListener('wheel',e=>{
- if(sheet.open||Math.abs(e.deltaY)<17||performance.now()-wheel<520)return
+ if(!item||sheet.open||Math.abs(e.deltaY)<17||performance.now()-wheel<520)return
  wheel=performance.now();move(Math.sign(e.deltaY))
 },{passive:true})
 window.addEventListener('keydown',e=>{
@@ -261,6 +278,7 @@ async function finishImport(){
 }
 async function start(){
  icons()
+ openEntry(window)
  const id=location.hash.slice(1)
  if(location.search)history.replaceState(null,'',location.pathname+location.hash)
  try{
@@ -286,7 +304,8 @@ async function start(){
   'ig-off':'الربط المباشر بعده ما تفعّل'
  }
  const reserved=Object.hasOwn(messages,id)||id==='ig-ready'
- rebuild(reserved?undefined:getItem(id)?.id)
+ if(!reserved&&(id==='clips'||getItem(id)))rebuild(getItem(id)?.id)
+ else landing()
  if(Object.hasOwn(messages,id))toast(messages[id])
 }
 start()

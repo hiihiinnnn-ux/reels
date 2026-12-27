@@ -1,14 +1,14 @@
 # EL Reels Kit
 
-A mobile-first web toolkit by Ali Raed for building swipeable Instagram Reels feeds with touch navigation, personal collections and link imports.
+A mobile-first web toolkit by Ali Raed for opening Instagram Reels and Explore, collecting links and watching public Reels.
 
 **[Try SafReels](https://reels.elsai.space)** · The Arabic, RTL reference app for Alsaf.
 
 ## Inside the kit
 
-- A vertical player with swipe, keyboard, trackpad and button navigation.
+- A floating navigation bar and a separate vertical collection player with swipe, keyboard, trackpad and menu navigation.
 - Public Instagram Reel links with an external fallback. No media downloads or Instagram credentials.
-- Direct access to Reels on every launch, multi-link import and reduced-motion support.
+- Same-window navigation to Instagram Reels after successful Alsaf launch, multi-link import and reduced-motion support.
 - Local bookmarks, history, search, topic preferences and device-local ranking.
 - Optional server-side Alsaf sign-in with short-lived sessions and single-use exchange tokens.
 
@@ -16,7 +16,9 @@ A mobile-first web toolkit by Ali Raed for building swipeable Instagram Reels fe
 
 Use Node 24. Run `npm start` and visit `http://127.0.0.1:4173`. Guest mode needs no credentials. Run `npm test` for the contract and feed checks.
 
-The catalog lives in `public/feed.js`. Instagram controls playback and availability inside its own frame. A signed-in Instagram feed opens on Instagram. The local feed uses curated links and device preferences only.
+The guest homepage offers Reels and Explore. The direct entries `/#ig` and `/#explore` clear the fragment before navigating to the official Instagram website. The mobile host controls whether this stays in-app. See the [optional mobile integration](host/README.md). SafReels never receives the Instagram login session or recommendation feed.
+
+The optional `/#clips` catalog lives in `public/feed.js`. Instagram controls playback and availability inside its own frame. A signed-in Instagram feed opens on Instagram. The local feed uses curated links and device preferences only.
 
 ## Deployment and integration
 
@@ -24,7 +26,7 @@ The catalog lives in `public/feed.js`. Instagram controls playback and availabil
 
 Deploy the project root to Vercel using the Other preset. Only `public/` is served as static content. Node handlers live in `api/`. Optionally set `REEL_URLS` to a comma- or newline-separated list of up to 100 public Instagram Reel URLs and redeploy. These URLs are public editorial picks. Only validated shortcodes reach the client.
 
-The included collection is finite. Its order changes with local likes, saves and selected topics. Each public embed contacts Instagram when opened, and Instagram can restrict playback, remove posts or require sign-in. Use the edge of the player or the arrows to navigate when the embedded page captures swipes. The kit never asks for an Instagram password.
+The included collection is finite. Its order changes with local likes, saves and selected topics. Each public embed contacts Instagram when opened, and Instagram can restrict playback, remove posts or require sign-in. Use the edge of the player, the caption or the options menu to navigate when the embedded page captures swipes. The kit never asks for an Instagram password.
 
 ### Development
 

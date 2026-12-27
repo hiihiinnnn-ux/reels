@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://reels.elsai.space/SafReels.png">
 <meta property="og:image:width" content="1254">
 <meta property="og:image:height" content="1254">
-<link rel="preconnect" href="https://www.instagram.com">
+<meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap">
 <script type="module" src="/app.js"></script>
@@ -20,24 +20,30 @@
 <main>
 <header>
 <div class="brand" dir="ltr"><img src="/reels-180.png" width="40" height="40" fetchpriority="high" alt="">Saf<span>Reels</span></div>
-<button data-action="instagram" class="account" data-icon="ig">ربط حساب إنستا</button>
+<button data-action="search" aria-label="بحث بالمختارات وروابطي" data-icon="search"></button>
 <button data-action="settings" aria-label="الإعدادات" data-icon="menu"></button>
 </header>
-<section id="stage" aria-label="مشغّل الريلز">
+<section id="landing" aria-labelledby="welcome">
+  <div class="intro">
+    <div class="art" aria-hidden="true"><img src="/reels-180.png" alt="" width="118" height="118"></div>
+    <h1 id="welcome">ريلز إنستغرام</h1>
+    <p>حتى تشوف اقتراحاتك، سجّل دخولك بإنستغرام إذا طلب منك.</p>
+    <a class="cta" href="https://www.instagram.com/reels/" rel="noreferrer" data-icon="reels">افتح الريلز</a>
+    <a class="discover" href="https://www.instagram.com/explore/" rel="noreferrer" data-icon="compass">إكسبلور إنستغرام</a>
+    <small>حسب جهازك، ممكن ينفتح تطبيق إنستا أو المتصفّح.</small>
+  </div>
+</section>
+<section id="stage" aria-label="مشغّل المختارات" hidden>
 <div id="media"><img class="loading" src="/reels-180.png" alt="جاري فتح الريلز"></div>
 <div class="controls">
   <div id="caption" aria-live="polite"></div>
   <button data-action="save" data-icon="bookmark" aria-label="حفظ" aria-pressed="false"></button>
   <button data-action="more" data-icon="dots" aria-label="خيارات الريل"></button>
-  <div id="arrows">
-    <button data-action="prev" aria-label="الريل السابق" data-icon="up"></button>
-    <button data-action="next" aria-label="الريل التالي" data-icon="down"></button>
-  </div>
 </div>
 </section>
 <nav aria-label="القائمة">
-<button data-action="home" data-icon="reels" class="active">ريلز</button>
-<button data-action="search" data-icon="search">بحث</button>
+<button data-action="landing" data-icon="reels" aria-current="page">ريلز</button>
+<button data-action="home" data-icon="grid">مختارات</button>
 <button data-action="add" data-icon="plus">أضف ريل</button>
 <button data-action="library" data-icon="user">ريلزاتي</button>
 </nav>
