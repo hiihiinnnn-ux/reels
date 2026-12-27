@@ -52,7 +52,7 @@ input[type=range]:active::-webkit-slider-thumb{width:14px;height:14px}
 #notice,#burst{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
 #notice svg{background:#060a195e;padding:18px;width:72px;height:72px;border-radius:50%;fill:white;backdrop-filter:blur(15px)}
 #burst svg{width:90px;height:90px;fill:#ff547a;color:#ff547a;filter:drop-shadow(0 4px 22px #fd326577);animation:love .8s both}
-.ig #media{background:radial-gradient(ellipse at 80% 40%,#294d79,#070c17 70%);display:flex;align-items:center;justify-content:center;padding:calc(var(--top) + 74px) 14px 123px}
+.ig #media{background:radial-gradient(ellipse at 80% 40%,#294d79,#070c17 70%);display:flex;align-items:center;justify-content:center;padding:calc(var(--top) + 74px) 22px 123px}
 .ig #shade,.ig .timeline,.ig [data-action=sound]{display:none}
 .frame{position:relative;width:100%;max-width:420px;height:100%;border-radius:21px;overflow:hidden;background:#0e1930;display:grid;place-items:center}
 .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
@@ -109,3 +109,10 @@ dialog{max-width:430px;margin:auto;border-radius:26px}
 .ig #caption a{top:calc(100% + 10px)}
 .ig #media{padding-bottom:109px}
 @media(max-height:500px){.ig #media{padding-bottom:96px}.ig #caption{bottom:49px}}
+
+.ig #media:after{content:"";position:absolute;inset-inline-start:8px;top:45%;height:55px;width:4px;background:#ffffff61;border-radius:9px}
+@media(min-width:600px) and (min-height:610px){.ig-bar button,.ig #media:after{display:none}.ig #media{padding-bottom:100px}.ig #caption a{top:calc(100% + 11px)}}
+@media(max-width:359px){.ig #media{padding-inline:13px}.ig #media:after{inset-inline-start:4px}}
+.loading{position:absolute;top:46%;left:calc(50% - 26px);width:52px;animation:pop 1s infinite}
+.heading,.grip{touch-action:none}
+@media(max-width:345px){.ig #caption a{font-size:11px}.ig aside button{width:38px}}

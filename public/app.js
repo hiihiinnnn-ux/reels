@@ -1,7 +1,7 @@
 import {icon} from './icons.js'
 import {scene} from './scenes.js'
 import {tone} from './audio.js'
-import {getItem,parseURL,ranked,all,validId} from './feed.js'
+import {getItem,parseURL,ranked,all,configure} from './feed.js'
 
 const $=q=>document.querySelector(q)
 const media=$('#media'),stage=$('#stage'),sheet=$('#sheet'),panel=$('#panel'),seek=$('#seek')
@@ -11,17 +11,17 @@ const instagram='https://www.instagram.com/reels/'
 const url=id=>'https://www.instagram.com/reel/'+id+'/'
 const flags=['saved','liked','hidden','imports','recent','topics']
 let state,key,user=false,feed=[],pos=0,item,art,paused=reduce,silent=true,ig=false
-let time=0,frame,last=0,timer,loadTimer,tapTimer,toastTimer,changing=false,touch,auto=false
+let time=0,frame,last=0,timer,loadTimer,tapTimer,toastTimer,changing=false,touch,auto=false,firstIG=false
 function restore(){
  state=Object.fromEntries(flags.map(k=>[k,[]]))
  try{
    const data=JSON.parse(localStorage.getItem(key)||'{}')
    for(const k of flags)if(Array.isArray(data[k]))state[k]=data[k].filter(x=>k==='topics'?all.some(c=>c.topic===x):getItem(x)).slice(0,150)
-   auto=!!data.auto
+   auto=!!data.auto;firstIG=data.firstIG??user
  }catch{}
 }
 function persist(){
- try{localStorage.setItem(key,JSON.stringify({...state,auto}))}catch{toast('التخزين غير متاح بهالمتصفح')}
+ try{localStorage.setItem(key,JSON.stringify({...state,auto,firstIG}))}catch{toast('التخزين غير متاح بهالمتصفح')}
 }
 function remember(k,id){
  state[k]=[id,...state[k].filter(x=>x!==id)].slice(0,150)
@@ -92,6 +92,7 @@ function show(){
   $('#ambient').style.background='radial-gradient(ellipse at 58% 40%,#213464,#050815 72%)'
   $('#caption').innerHTML='<div class="ig-bar"><h1>'+item.title+'</h1><button data-action="prev" aria-label="الريل السابق">'+icon('up')+'</button><button data-action="next" aria-label="الريل التالي">'+icon('down')+'</button></div><a href="'+url(item.id)+'" rel="noreferrer">فتح بإنستغرام '+icon('open')+'</a>'
   showEmbed()
+  if(!state.recent.some(id=>getItem(id)?.scene===undefined))toast('اسحب من الحافة أو استخدم الأسهم')
  }else{
   art=scene(item.scene)
   $('#ambient').style.background='radial-gradient(ellipse at 50% 43%,'+art.color+',#040812 72%)'
@@ -106,7 +107,9 @@ function rebuild(id){
  let next=ranked(state,ig)
  if(id&&!next.some(x=>x.id===id)&&getItem(id))next.unshift(getItem(id))
  if(!next.length){
-   state.hidden=[];persist();next=ranked(state,ig)
+   const available=ranked({...state,hidden:[]},ig)
+   state.hidden=state.hidden.filter(id=>!available.some(x=>x.id===id));persist()
+   next=available
    toast('خلصت المقاطع، رجّعنا قائمة البداية')
  }
  feed=next;pos=Math.max(0,feed.findIndex(x=>x.id===id));show()
@@ -151,7 +154,7 @@ function row(a,i,t,extra=''){return '<button class="row" data-action="'+a+'">'+i
 function links(list){
  return list.map(x=>row('item:'+x.id,x.scene===undefined?'ig':'play',x.title,'<i>'+x.topic+'</i>')).join('')||'<p>ماكو مقاطع هنا بعد.</p>'
 }
-const tags=[...new Set(all.map(x=>x.topic))]
+const tags=[]
 function chips(list,chosen,type){
  return '<div class="chips">'+list.map(x=>'<button data-action="'+type+':'+x+'" class="'+(chosen.includes(x)?'on':'')+'">'+x+'</button>').join('')+'</div>'
 }
@@ -176,7 +179,8 @@ function settings(){
  modal('الإعدادات','<p>'+(user?'دخلت عن طريق الصف':'تتصفّح كضيف')+' · التفضيلات تبقى على جهازك</p>'+
  row('topics','compass','خصّص اهتماماتك')+
  row('auto','play','انتقال تلقائي بعد المقاطع الأصلية','<i>'+(auto?'مفعّل':'متوقف')+'</i>')+
- row('instagram','ig','حساب إنستغرام')+
+ row('firstIG','ig','ابدأ بتبويب إنستغرام','<i>'+(firstIG?'مفعّل':'متوقف')+'</i>')+
+ row('instagram','open','حساب إنستغرام')+
  row('hidden','hide','المقاطع المخفية','<i>'+state.hidden.length+'</i>')+
  row('clear','history','مسح بياناتي المحلية')+
  (user?row('logout','back','تسجيل الخروج'):'')+
@@ -223,6 +227,7 @@ const actions={
  topics:()=>modal('اهتماماتك','<p>اختَر المواضيع اللي تريدها تظهر أولاً بقائمة «إلك». نرتّبها حسب اختيارك وإعجاباتك ومحفوظاتك داخل الصف.</p>'+chips(tags,state.topics,'topic')+'<button class="cta" data-action="apply">عرض المقاطع</button>'),
  apply:()=>{sheet.close();ig=false;const list=ranked(state,false);rebuild(list.find(x=>state.topics.includes(x.topic))?.id)},
  hidden:()=>modal('المقاطع المخفية','<p>اضغط على المقطع حتى ترجّعه.</p>'+links(state.hidden.map(getItem))),
+ firstIG:()=>{firstIG=!firstIG;persist();settings()},
  auto:()=>{auto=!auto;persist();settings()},
  instagram:()=>modal('حساب إنستغرام','<p>حتى تشوف اقتراحات حسابك، افتح إنستغرام وسجّل دخولك هناك. الصف ما يستلم كلمة مرورك أو اقتراحات حسابك. داخل الصف نعرض ريلز عامة مختارة.</p><a class="cta" rel="noreferrer" href="'+instagram+'">'+icon('open')+'فتح ريلز إنستغرام</a>'+row('add','plus','إضافة رابط من حسابك')),
  clear:()=>modal('مسح بيانات الجهاز','<p>راح تنحذف المحفوظات والإعجابات والروابط والسجل والتفضيلات المحلية.</p>'+row('erase','history','تأكيد المسح')+row('close','x','تراجع')),
@@ -239,20 +244,36 @@ document.addEventListener('click',e=>{
  else if(a==='tag')discover(arg)
  else actions[a]?.()
 })
-sheet.addEventListener('click',e=>{if(e.target===sheet&&!sheet.matches(':hover')||e.target===sheet&&e.clientY<sheet.getBoundingClientRect().top)sheet.close()})
+sheet.addEventListener('click',e=>{if(e.target!==sheet)return
+ const r=sheet.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()})
 sheet.addEventListener('close',play)
+let sheetStart
+sheet.addEventListener('touchstart',e=>{
+ sheetStart=sheet.scrollTop===0&&e.target.closest('.heading,.grip')?e.touches[0].clientY:null
+},{passive:true})
+sheet.addEventListener('touchend',e=>{
+ if(sheetStart!=null&&e.changedTouches[0].clientY-sheetStart>56)sheet.close()
+ sheetStart=null
+},{passive:true})
 document.addEventListener('visibilitychange',()=>{if(item)play()})
 seek.oninput=()=>{time=Number(seek.value)*18;seek.style.setProperty('--p',seek.value/10+'%');art?.draw(time/1000)}
 stage.addEventListener('touchstart',e=>{
  touch=e.touches.length===1&&!e.target.closest('input,button,a')?e.touches[0]:null
 },{passive:true})
+stage.addEventListener('touchmove',e=>{
+ if(!touch||changing||reduce)return
+ const distance=e.touches[0].clientY-touch.clientY
+ if(Math.abs(distance)>8)media.style.transform='translateY('+Math.max(-100,Math.min(100,distance*.44))+'px)'
+},{passive:true})
 stage.addEventListener('touchend',e=>{
+ media.style.transform=''
  if(!touch)return
  const y=touch.clientY-e.changedTouches[0].clientY,x=touch.clientX-e.changedTouches[0].clientX
  touch=null
  if(Math.abs(y)>44&&Math.abs(y)>Math.abs(x)){e.preventDefault();move(Math.sign(y))}
 },{passive:false})
-stage.addEventListener('touchcancel',()=>touch=null)
+stage.addEventListener('touchcancel',()=>{touch=null;media.style.transform=''})
 media.addEventListener('click',()=>{
  if(!art||changing)return
  if(tapTimer){clearTimeout(tapTimer);tapTimer=null;like(true)}
@@ -273,13 +294,20 @@ async function start(){
  const id=location.hash.slice(1)
  if(location.search)history.replaceState(null,'',location.pathname+location.hash)
  try{
-  const r=await fetch('/api/session',{cache:'no-store',signal:AbortSignal.timeout(3200)})
-  if(r.ok){const s=await r.json();user=s.active;key=s.scope}
- }catch{}
+  const controller=new AbortController()
+  const deadline=setTimeout(()=>controller.abort(),6000)
+  const r=await fetch('/api/session',{cache:'no-store',signal:controller.signal})
+  clearTimeout(deadline)
+  if(!r.ok)throw new Error()
+  const s=await r.json()
+  user=s.active;key=s.scope;configure(s.catalog)
+ }catch{toast('تعذّر التحقق من الجلسة، تتصفّح كضيف')}
  key='safreels:v1:'+(key||'guest')
  restore()
- ig=validId(id)&&getItem(id)?.scene===undefined
- rebuild(getItem(id)?.id)
+ tags.push(...new Set(all.map(x=>x.topic)))
+ const linked=id==='ig'?null:getItem(id)
+ ig=linked?linked.scene===undefined:id==='ig'||firstIG
+ rebuild(linked?.id)
  document.fonts.ready.then(labels)
  window.addEventListener('resize',labels)
 }
